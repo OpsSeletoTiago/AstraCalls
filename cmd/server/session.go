@@ -805,6 +805,7 @@ func (s *Session) handleEvent(rawEvt any) {
 	default:
 		s.markInbound() // algo chegou do servidor (vigia de sessão zumbi)
 	}
+	s.handleLabelEvent(rawEvt) // espelho de etiquetas (labels.go)
 	switch evt := rawEvt.(type) {
 	case *events.ConnectFailure:
 		s.handleConnectFailure(evt)
