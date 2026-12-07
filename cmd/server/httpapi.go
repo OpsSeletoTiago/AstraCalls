@@ -261,6 +261,16 @@ func (s *server) routes() http.Handler {
 	// Opções da conta: ler mensagens automaticamente / sempre online
 	mux.HandleFunc("GET /api/sessions/{sid}/options", s.handleGetOptions)
 	mux.HandleFunc("PUT /api/sessions/{sid}/options", s.handleSetOptions)
+	// Etiquetas do WhatsApp Business (conta e conversa)
+	mux.HandleFunc("GET /api/sessions/{sid}/labels", s.handleListLabels)
+	mux.HandleFunc("POST /api/sessions/{sid}/labels", s.handleCreateLabel)
+	mux.HandleFunc("POST /api/sessions/{sid}/labels/sync", s.handleSyncLabels)
+	mux.HandleFunc("PUT /api/sessions/{sid}/labels/{labelId}", s.handleUpdateLabel)
+	mux.HandleFunc("DELETE /api/sessions/{sid}/labels/{labelId}", s.handleDeleteLabel)
+	mux.HandleFunc("GET /api/sessions/{sid}/labels/{labelId}/chats", s.handleLabelChats)
+	mux.HandleFunc("GET /api/sessions/{sid}/chats/{chatId}/labels", s.handleChatLabels)
+	mux.HandleFunc("PUT /api/sessions/{sid}/chats/{chatId}/labels/{labelId}", s.handleSetChatLabel(true))
+	mux.HandleFunc("DELETE /api/sessions/{sid}/chats/{chatId}/labels/{labelId}", s.handleSetChatLabel(false))
 	// Votar numa enquete recebida
 	mux.HandleFunc("POST /api/sessions/{sid}/messages/poll-vote", s.handlePollVote)
 	// Responder (RSVP) um evento recebido
@@ -463,12 +473,13 @@ func widgetAllowed(r *http.Request) bool {
 		return true
 	case r.Method == http.MethodGet && p == "/api/chatwoot/resolve": // nome/telefone do contato
 		return true
+	}
 	// operações de chamada: iniciar, atender/recusar, webrtc, vídeo, encerrar
 	// (/api/sessions/{sid}/calls e abaixo). Não abre a gestão de sessões em si.
-	case strings.HasPrefix(p, "/api/sessions/") && strings.Contains(p, "/calls"):
-		return true
-	}
-	return false
+	// Confere o SEGMENTO logo após o {sid}, no caminho como o roteador o vê
+	// (escapado): "calls" em qualquer outro ponto do caminho não conta.
+	seg := strings.Split(r.URL.EscapedPath(), "/")
+	return len(seg) > 4 && seg[1] == "api" && seg[2] == "sessions" && seg[4] == "calls"
 }
 
 // staticFileHandler serve o painel estático.
