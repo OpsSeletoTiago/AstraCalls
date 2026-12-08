@@ -16,6 +16,8 @@ A imagem que roda no servidor sai da branch `seleto`, por uma tag `seleto-<vers�
 (ex.: `seleto-v1.1.7-1`), e fica em `ghcr.io/opsseletotiago/astracalls:<tag>`.
 O workflow é o [`seleto-image.yml`](.github/workflows/seleto-image.yml).
 
+**Em uso no servidor:** `seleto-v1.1.8-1` (v1.1.8 oficial + etiquetas), desde 08/12/2026.
+
 ## Alterações ativas
 
 | Alteração | Branch | Situação no projeto original |
